@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Türkçe Quest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#f5f7ff;font:16px system-ui}
+main{max-width:600px;margin:auto;padding:24px 18px 60px}
+h1{font-size:30px;margin:8px 0}
+small,p{line-height:1.6}
+small{color:#aab6cb}
+.card{background:#1b2435;border:1px solid #303d53;border-radius:20px;padding:18px;margin:15px 0}
+button,input{font:inherit}
+button{border:0;border-radius:13px;padding:15px;background:#29364d;color:white;cursor:pointer;min-height:48px}
+button:disabled{opacity:.45}
+.primary{background:#d32e50;font-weight:bold;width:100%}
+.day,.option{display:block;width:100%;text-align:left;margin:9px 0}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.stats{text-align:center}
+.stats strong{display:block;font-size:25px;color:#ffd278}
+.word{font-size:29px;font-weight:bold}
+.pill{font-size:12px;color:#77e6ba;letter-spacing:1px}
+.bar{height:9px;background:#354159;border-radius:20px;overflow:hidden}
+.bar i{display:block;height:100%;background:#48d6a0}
+input{width:100%;padding:14px;background:#101522;color:white;border:1px solid #52617b;border-radius:12px}
+.good{background:#187b59}
+.bad{background:#a73545}
+#feedback{min-height:25px;color:#ffd278}
+</style>
+</head>
+<body>
+<main>
+<div class="pill">180 TAGE · SPRACHABENTEUER</div>
+<h1>🇹🇷 Türkçe Quest</h1>
+<small>Her gün biraz daha iyi.</small>
+<div id="app"></div>
+</main>
+<script>
+const days=[
+["Merhaba!","Begrüßung und Aussprache","ç klingt wie tsch, ş wie sch, c wie dsch. Höre auf den Unterschied zwischen i und ı.",[
+["Merhaba","Hallo"],
+["Selam","Hi"],
+["Günaydın","Guten Morgen"],
+["İyi akşamlar","Guten Abend"],
+["Nasılsın?","Wie geht es dir?"],
+["İyiyim","Mir geht es gut"],
+["Teşekkür ederim","Danke"],
+["Lütfen","Bitte"],
+["Evet","Ja"],
+["Hayır","Nein"],
+["Görüşürüz","Bis später"],
+["Sen nasılsın?","Und wie geht es dir?"]]],
+["Ben kimim?","Sich vorstellen","Ben bedeutet ich, sen bedeutet du. Personalpronomen können oft weggelassen werden.",[
+["Ben","Ich"],
+["Sen","Du"],
+["Adın ne?","Wie heißt du?"],
+["Adım Ali","Ich heiße Ali"],
+["Memnun oldum","Freut mich"],
+["Nerelisin?","Woher kommst du?"],
+["Almanya’dan geliyorum","Ich komme aus Deutschland"],
+["Türkçe öğreniyorum","Ich lerne Türkisch"],
+["Anlamıyorum","Ich verstehe nicht"],
+["Tekrar eder misin?","Kannst du das wiederholen?"],
+["Yavaş konuşur musun?","Kannst du langsam sprechen?"],
+["Biraz Türkçe konuşuyorum","Ich spreche ein bisschen Türkisch"]]],
+["Bir, iki, üç","Zahlen und Alter","Kaç fragt nach einer Anzahl. Yaşındayım bedeutet ich bin ... Jahre alt.",[
+["Bir","Eins"],
+["İki","Zwei"],
+["Üç","Drei"],
+["Dört","Vier"],
+["Beş","Fünf"],
+["Altı","Sechs"],
+["Yedi","Sieben"],
+["Sekiz","Acht"],
+["Dokuz","Neun"],
+["On","Zehn"],
+["Yirmi","Zwanzig"],
+["Kaç yaşındasın?","Wie alt bist du?"],
+["Yirmi yaşındayım","Ich bin zwanzig Jahre alt"]]],
+["Afiyet olsun","Essen und Trinken","İstiyorum bedeutet ich möchte. Das Objekt steht oft vor dem Verb.",[
+["Su","Wasser"],
+["Çay","Tee"],
+["Kahve","Kaffee"],
+["Ekmek","Brot"],
+["Peynir","Käse"],
+["Yemek","Essen"],
+["Su istiyorum","Ich möchte Wasser"],
+["Bir çay lütfen","Einen Tee bitte"],
+["Çok güzel","Sehr schön"],
+["Afiyet olsun","Guten Appetit"],
+["Hesap lütfen","Die Rechnung bitte"],
+["Ne kadar?","Wie viel kostet es?"]]],
+["Ailem","Familie und Besitz","Besitz wird durch Endungen ausgedrückt: anne wird zu annem, meine Mutter.",[
+["Anne","Mutter"],
+["Baba","Vater"],
+["Kardeş","Geschwisterteil"],
+["Aile","Familie"],
+["Annem","Meine Mutter"],
+["Babam","Mein Vater"],
+["Arkadaş","Freund"],
+["Arkadaşım","Mein Freund"],
+["Ev","Haus"],
+["Evim","Mein Haus"],
+["Bu kim?","Wer ist das?"],
+["Bu benim annem","Das ist meine Mutter"]]],
+["Nerede?","Unterwegs und Fragen","Nerede bedeutet wo. Nereye bedeutet wohin.",[
+["Nerede?","Wo?"],
+["Burada","Hier"],
+["Orada","Dort"],
+["Sağ","Rechts"],
+["Sol","Links"],
+["Düz","Geradeaus"],
+["Otobüs","Bus"],
+["Tren","Zug"],
+["Tuvalet nerede?","Wo ist die Toilette?"],
+["Yardım eder misiniz?","Können Sie mir helfen?"],
+["Bilmiyorum","Ich weiß nicht"],
+["Buraya nasıl giderim?","Wie komme ich hierhin?"]]],
+["Bosskampf","Wiederholung der Woche","Versuche alle Aufgaben ohne Hilfe zu lösen.",[
+["Merhaba, nasılsın?","Hallo, wie geht es dir?"],
+["İyiyim, teşekkür ederim","Mir geht es gut, danke"],
+["Adın ne?","Wie heißt du?"],
+["Türkçe öğreniyorum","Ich lerne Türkisch"],
+["Anlamıyorum","Ich verstehe nicht"],
+["Bir çay lütfen","Einen Tee bitte"],
+["Ne kadar?","Wie viel kostet es?"],
+["Tuvalet nerede?","Wo ist die Toilette?"],
+["Bu benim annem","Das ist meine Mutter"],
+["Tekrar eder misin?","Kannst du das wiederholen?"],
+["Görüşürüz","Bis später"]]]
+];
+let state={xp:0,done:[],wrong:{},dates:[]};
+try{
+state={...state,...JSON.parse(localStorage.getItem("quest2")||"{}")}
+}catch(e){}
+let day=0,mode="learn",idx=0,items=[],score=0,answered=false,reviewing=false;
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){
+try{localStorage.setItem("quest2",JSON.stringify(state))}catch(e){}
+}
+function gain(n){
+state.xp+=n;
+let d=new Date().toLocaleDateString("sv-SE");
+if(!state.dates.includes(d))state.dates.push(d);
+save();
+}
+function shuffle(a){
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+function home(){
+app.innerHTML=`<div class="card row stats">
+<div><strong>${state.xp}</strong>XP</div>
+<div><strong>${1+Math.floor(state.xp/150)}</strong>Level</div>
+<div><strong>${state.done.length}/7</strong>Tage</div>
+</div>
+<div class="card"><div class="pill">WOCHE 1</div>
+<h2>Dein Lernpfad</h2>
+${days.map((d,i)=>`<button class="day" onclick="openDay(${i})"><b>${state.done.includes(i)?"✓":"Tag "+(i+1)} · ${esc(d[0])}</b><br>${esc(d[1])}</button>`).join("")}
+</div>
+<button class="day" onclick="review()">↻ Fehlertraining (${Object.keys(state.wrong).length})</button>
+<button class="day" onclick="settings()">⚙ Technik und Spielstand</button>`;
+}
+function openDay(i){
+day=i;
+app.innerHTML=`<button onclick="home()">← Lernpfad</button>
+<div class="card"><div class="pill">TAG ${i+1}</div>
+<h2>${esc(days[i][0])}</h2>
+<p>${esc(days[i][2])}</p>
+<p><small>15 Min. Wörter · 10 Min. Grammatik · 15 Min. Sprechen · 15 Min. Quiz · 5 Min. freies Gespräch</small></p>
+<button class="primary" onclick="start('learn')">🔊 Wörter und Aussprache</button>
+<button class="day" onclick="start('quiz')">⚔ Quiz / Bosskampf</button>
+<button class="day" onclick="start('write')">✍ Aktiv übersetzen</button>
+</div>`;
+}
+function start(m){
+mode=m;idx=0;score=0;reviewing=false;
+items=days[day][3].slice();
+if(m!=="learn")shuffle(items);
+render();
+}
+function review(){
+items=Object.values(state.wrong);
+if(!items.length){alert("Noch keine Fehler gespeichert.");return}
+mode="quiz";idx=0;score=0;reviewing=true;render();
+}
+function speak(t){
+let f=document.getElementById("feedback");
+if(!("speechSynthesis" in window)){
+f.textContent="Sprachausgabe nicht verfügbar.";return;
+}
+let u=new SpeechSynthesisUtterance(t);
+let v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith("tr"));
+u.lang="tr-TR";u.rate=.8;
+if(v)u.voice=v;
+u.onerror=()=>{f.textContent="Sprachausgabe fehlgeschlagen."};
+speechSynthesis.cancel();
+speechSynthesis.speak(u);
+if(!v)f.textContent="Keine türkische Stimme erkannt. Aussprache kann abweichen.";
+}
+function norm(s){
+return s.toLocaleLowerCase("tr").normalize("NFC").replace(/[^\p{L}\p{N}]/gu,"");
+}
+function mic(t){
+let f=document.getElementById("feedback");
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){
+f.textContent="Spracherkennung hier nicht verfügbar. Versuche Safari.";return;
+}
+let r=new R();
+r.lang="tr-TR";r.interimResults=false;r.maxAlternatives=3;
+f.textContent="🎙 Sprich jetzt ...";
+r.onresult=e=>{
+let a=Array.from(e.results[0]).map(x=>x.transcript);
+f.textContent=a.some(x=>norm(x)===norm(t))?
+"✓ Gut! Der erwartete Satz wurde erkannt.":
+"Erkannt: "+a[0]+" · Richtig: "+t+" · Höre erneut zu und versuche es noch einmal.";
+};
+r.onerror=e=>{f.textContent="Mikrofon: "+e.error+". Prüfe Berechtigungen und Internet."};
+r.onend=()=>{if(f.textContent==="🎙 Sprich jetzt ...")f.textContent="Keine Sprache erkannt. Erneut versuchen."};
+try{r.start()}catch(e){f.textContent="Mikrofon konnte nicht starten."}
+}
+function render(){
+answered=false;
+if(idx>=items.length){
+if(!reviewing&&mode==="quiz"&&score>=Math.ceil(items.length*.8)&&!state.done.includes(day)){
+state.done.push(day);gain(30);
+}
+app.innerHTML=`<div class="card"><h2>🏆 Mission beendet!</h2>
+<p>${mode==="learn"?"Wörter durchgearbeitet":score+" von "+items.length+" richtig"}</p>
+<button class="primary" onclick="openDay(day)">Weitere Übungen</button>
+<button class="day" onclick="home()">Lernpfad</button></div>`;
+return;
+}
+let [tr,de]=items[idx];
+let opts=shuffle([de,...shuffle([...new Set(days.flatMap(d=>d[3].map(x=>x[1])))].filter(x=>x!==de)).slice(0,3)]);
+app.innerHTML=`<button onclick="home()">← Lernpfad</button>
+<div class="card">
+<div class="pill">${idx+1} / ${items.length} · ${mode==="learn"?"LERNEN":mode==="quiz"?"QUIZ":"SCHREIBEN"}</div>
+<br><div class="bar"><i style="width:${idx/items.length*100}%"></i></div>
+<p class="word">${esc(mode==="write"?de:tr)}</p>
+${mode==="learn"?`<p>${esc(de)}</p><div class="row"><button id="listen">🔊 Anhören</button><button id="mic">🎙 Nachsprechen</button></div>`:mode==="quiz"?`<button id="listen">🔊 Anhören</button>${opts.map((x,i)=>`<button class="option" data-opt="${i}">${esc(x)}</button>`).join("")}`:`<input id="answer" placeholder="Türkisch eingeben" autocomplete="off" autocapitalize="off"><button class="day" id="check">Prüfen</button>`}
+<p id="feedback" aria-live="polite"></p>
+<button class="primary" id="next" ${mode==="learn"?"":"disabled"}>Weiter →</button></div>`;
+let l=document.getElementById("listen");
+if(l)l.onclick=()=>speak(tr);
+let m=document.getElementById("mic");
+if(m)m.onclick=()=>mic(tr);
+document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
+let ok=opts[+b.dataset.opt]===de;
+mark(ok,de);
+b.classList.add(ok?"good":"bad");
+document.querySelectorAll("[data-opt]").forEach(x=>{
+x.disabled=true;
+if(opts[+x.dataset.opt]===de)x.classList.add("good");
+});
+});
+let c=document.getElementById("check");
+if(c)c.onclick=()=>{
+let a=document.getElementById("answer");
+if(!a.value.trim())return;
+mark(norm(a.value)===norm(tr),tr);
+c.disabled=true;a.disabled=true;
+};
+document.getElementById("next").onclick=()=>{idx++;render()};
+}
+function mark(ok,correct){
+if(answered)return;
+answered=true;
+let item=items[idx];
+if(ok){score++;gain(10);delete state.wrong[item[0]]}
+else state.wrong[item[0]]=item;
+save();
+document.getElementById("feedback").textContent=ok?"✓ Doğru! +10 XP":"Richtige Antwort: "+correct;
+document.getElementById("next").disabled=false;
+}
+function settings(){
+app.innerHTML=`<button onclick="home()">← Lernpfad</button>
+<div class="card"><h2>Technik</h2>
+<p>HTTPS: ${isSecureContext?"Ja":"Nein"}</p>
+<p>Sprachausgabe: ${"speechSynthesis" in window?"Vorhanden":"Fehlt"}</p>
+<p>Spracherkennung: ${window.SpeechRecognition||window.webkitSpeechRecognition?"Vorhanden":"Fehlt"}</p>
+<p>Die Spracherkennung prüft erkannte Wörter, nicht einzelne Laute. Dein Spielstand bleibt lokal im Browser.</p>
+<p>Aktive Lerntage: ${state.dates.length}</p>
+<button class="day" onclick="backup()">Spielstand anzeigen</button>
+<input id="backup" placeholder="Spielstand">
+<button class="day" onclick="restore()">Spielstand importieren</button>
+</div>`;
+}
+function backup(){
+document.getElementById("backup").value=JSON.stringify(state);
+}
+function restore(){
+try{
+let s=JSON.parse(document.getElementById("backup").value);
+if(!Number.isFinite(s.xp)||!Array.isArray(s.done)||!Array.isArray(s.dates)||!s.wrong)throw Error();
+state=s;save();home();
+}catch(e){alert("Ungültiger Spielstand")}
+}
+home();
+</script>
+</body>
+</html>
